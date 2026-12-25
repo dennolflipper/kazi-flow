@@ -34,6 +34,13 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
+const { rateLimit } = require("express-rate-limit");
+app.set("trust proxy", 1); // Render sits in front of the app
+app.use("/api/auth", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: { error: "Too many attempts. Try again in 15 minutes." },
+}));
 app.use("/api/auth", require("./auth")(pool));
 app.use("/api", require("./projects")(pool));
 
@@ -48,4 +55,5 @@ pool
     server.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
   })
   .catch((err) => console.error("Connection failed:", err.message || err.code));
+
 
