@@ -22,3 +22,11 @@
   article small { @apply text-amber-300; }
   article button { @apply bg-transparent py-1 text-sm text-red-400 hover:bg-red-950; }
 }
+
+@media (max-width: 640px) {
+  main.board { margin-top: 1rem; }
+  h1 { font-size: 2rem; }
+  .row > * { width: 100%; }
+  .board progress { width: 100%; }
+  article select, article button { min-height: 44px; }
+}
