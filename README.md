@@ -8,12 +8,18 @@ A full-stack project management tool with shared projects and real-time task boa
 
 > The free server sleeps when idle, so the first request can take about a minute.
 
+![Kazi Flow board](board.png)
+
 ## Features
 - Sign up and log in (hashed passwords, JWT)
 - Projects with team members
 - Tasks with deadlines in To do, Doing and Done columns
 - Progress tracking
 - Real-time updates with Socket.IO
+- Assign tasks to team members
+- Drag and drop between columns
+- Rate-limited login and sign-up
+- API tests (`cd server`, then `node --test test/api.test.js` with the server running)
 
 ## Tech stack
 - **Front end:** React, Vite, Tailwind CSS
@@ -28,4 +34,6 @@ A full-stack project management tool with shared projects and real-time task boa
    `PGDATABASE` and `JWT_SECRET`.
 3. Start the server: `cd server`, `npm install`, `node index.js`
 4. Start the front end: `cd client`, `npm install`, `npm run dev`
+
+
 
