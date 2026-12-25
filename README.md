@@ -2,8 +2,9 @@
 
 A full-stack project management tool with shared projects and real-time task boards.
 
-**Live app:** https://YOUR-APP.vercel.app
-**API health check:** https://YOUR-SERVICE.onrender.com/api/health
+**Live app:** https://kazi-flow-delta.vercel.app
+
+**API health check:** https://kazi-flow.onrender.com/api/health
 
 > The free server sleeps when idle, so the first request can take about a minute.
 
@@ -27,3 +28,4 @@ A full-stack project management tool with shared projects and real-time task boa
    `PGDATABASE` and `JWT_SECRET`.
 3. Start the server: `cd server`, `npm install`, `node index.js`
 4. Start the front end: `cd client`, `npm install`, `npm run dev`
+
