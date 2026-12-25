@@ -8,6 +8,7 @@ export default function Board({ user, onLogout }) {
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState("");
   const [tasks, setTasks] = useState([]);
+  const [members, setMembers] = useState([]);
   const [error, setError] = useState("");
 
   async function request(path, method = "GET", body) {
@@ -56,6 +57,11 @@ export default function Board({ user, onLogout }) {
     return () => socket.disconnect();
   }, [projectId]);
 
+  useEffect(() => {
+    setMembers([]);
+    if (projectId) request(`/projects/${projectId}/members`).then((d) => d && setMembers(d));
+  }, [projectId, tasks]);
+
   async function addProject(e) {
     e.preventDefault();
     const form = e.target;
@@ -97,6 +103,11 @@ export default function Board({ user, onLogout }) {
     const left = projects.filter((p) => p.id !== projectId);
     setProjects(left);
     setProjectId(left[0]?.id || "");
+  }
+
+  async function assignTask(id, userId) {
+    const updated = await request(`/tasks/${id}/assignee`, "PATCH", { userId });
+    if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
   }
 
   async function moveTask(id, status) {
@@ -147,6 +158,10 @@ export default function Board({ user, onLogout }) {
               <article key={t.id}>
                 <strong>{t.title}</strong>
                 {t.deadline && <small>Due {t.deadline}</small>}
+                <select value={t.assignee_id || ""} onChange={(e) => assignTask(t.id, Number(e.target.value) || null)}>
+                  <option value="">Unassigned</option>
+                  {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
                 <select value={t.status} onChange={(e) => moveTask(t.id, e.target.value)}>
                   {Object.entries(COLUMNS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
@@ -159,6 +174,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 

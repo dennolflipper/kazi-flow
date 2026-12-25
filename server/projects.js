@@ -91,6 +91,22 @@ module.exports = (pool) => {
     res.json(rows[0]);
   });
 
+  router.get("/projects/:id/members", auth, async (req, res) => {
+    const { rows } = await pool.query(
+      `SELECT u.id, u.name FROM users u JOIN projects p ON p.id = $1 WHERE ${canAccess(2)} AND (u.id = p.owner_id OR EXISTS (SELECT 1 FROM project_members x WHERE x.project_id = p.id AND x.user_id = u.id)) ORDER BY u.name`,
+      [req.params.id, req.userId]);
+    res.json(rows);
+  });
+
+  router.patch("/tasks/:id/assignee", auth, async (req, res) => {
+    const { rows } = await pool.query(
+      `UPDATE tasks t SET assignee_id = $1::int FROM projects p WHERE t.project_id = p.id AND t.id = $2 AND ${canAccess(3)} AND ($1::int IS NULL OR p.owner_id = $1::int OR EXISTS (SELECT 1 FROM project_members x WHERE x.project_id = p.id AND x.user_id = $1::int)) RETURNING t.*`,
+      [req.body?.userId || null, req.params.id, req.userId]);
+    if (!rows[0]) return res.status(404).json({ error: "Cannot assign this task" });
+    res.json(rows[0]);
+  });
+
   return router;
 };
+
 
