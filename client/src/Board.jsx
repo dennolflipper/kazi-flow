@@ -1,0 +1,155 @@
+import { useEffect, useState } from "react";
+import { io } from "socket.io-client";
+
+const API = (import.meta.env.VITE_API_URL || "http://localhost:5000") + "/api";
+const COLUMNS = { todo: "To do", doing: "Doing", done: "Done" };
+
+export default function Board({ user, onLogout }) {
+  const [projects, setProjects] = useState([]);
+  const [projectId, setProjectId] = useState("");
+  const [tasks, setTasks] = useState([]);
+  const [error, setError] = useState("");
+
+  async function request(path, method = "GET", body) {
+    try {
+      const res = await fetch(API + path, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: body && JSON.stringify(body),
+      });
+      if (res.status === 401) return onLogout();
+      const data = await res.json();
+      if (!res.ok) return setError(data.error);
+      setError("");
+      return data;
+    } catch {
+      setError("Cannot reach the server");
+    }
+  }
+
+  useEffect(() => {
+    request("/projects").then((data) => {
+      if (!data) return;
+      setProjects(data);
+      if (data[0]) setProjectId(data[0].id);
+    });
+  }, []);
+
+  useEffect(() => {
+    setTasks([]);
+    if (projectId) request(`/projects/${projectId}/tasks`).then((d) => d && setTasks(d));
+  }, [projectId]);
+
+  useEffect(() => {
+    const socket = io(import.meta.env.VITE_API_URL || "http://localhost:5000", { auth: { token: localStorage.getItem("token") } });
+    socket.on("changed", () => {
+      request("/projects").then((d) => {
+        if (!d) return;
+        setProjects(d);
+        setProjectId((current) => current || d[0]?.id || "");
+      });
+      if (projectId) request(`/projects/${projectId}/tasks`).then((d) => d && setTasks(d));
+    });
+    return () => socket.disconnect();
+  }, [projectId]);
+
+  async function addProject(e) {
+    e.preventDefault();
+    const form = e.target;
+    const project = await request("/projects", "POST", Object.fromEntries(new FormData(form)));
+    if (!project) return;
+    setProjects([...projects, project]);
+    setProjectId(project.id);
+    form.reset();
+  }
+
+  async function addTask(e) {
+    e.preventDefault();
+    const form = e.target;
+    const task = await request(`/projects/${projectId}/tasks`, "POST", Object.fromEntries(new FormData(form)));
+    if (!task) return;
+    setTasks([...tasks, task]);
+    form.reset();
+  }
+
+  async function removeTask(id) {
+    if (!window.confirm("Delete this task?")) return;
+    const removed = await request(`/tasks/${id}`, "DELETE");
+    if (removed) setTasks(tasks.filter((t) => t.id !== id));
+  }
+
+  async function addMember(e) {
+    e.preventDefault();
+    const form = e.target;
+    const member = await request(`/projects/${projectId}/members`, "POST", Object.fromEntries(new FormData(form)));
+    if (!member) return;
+    window.alert(`${member.name} can now access this project`);
+    form.reset();
+  }
+
+  async function moveTask(id, status) {
+    const updated = await request(`/tasks/${id}`, "PATCH", { status });
+    if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
+  }
+
+  return (
+    <main className="board">
+      <h1>Kazi Flow</h1>
+      <p>Welcome, {user.name}! <button onClick={onLogout}>Log out</button></p>
+      {error && <p className="error">{error}</p>}
+
+      <form className="row" onSubmit={addProject}>
+        <select value={projectId} onChange={(e) => setProjectId(Number(e.target.value))}>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        <input name="name" placeholder="New project name" required />
+        <button>Add project</button>
+      </form>
+
+      {projectId && (
+        <form className="row" onSubmit={addMember}>
+          <input name="email" type="email" placeholder="Teammate's email" required />
+          <button>Add member</button>
+        </form>
+      )}
+
+      {projectId && (
+        <form className="row" onSubmit={addTask}>
+          <input name="title" placeholder="New task" required />
+          <input name="deadline" type="date" />
+          <button>Add task</button>
+        </form>
+      )}
+
+      <p>
+        <progress value={tasks.filter((t) => t.status === "done").length} max={tasks.length || 1} />{" "}
+        {tasks.filter((t) => t.status === "done").length} of {tasks.length} done
+      </p>
+
+      <div className="columns">
+        {Object.entries(COLUMNS).map(([key, label]) => (
+          <section key={key}>
+            <h2>{label}</h2>
+            {tasks.filter((t) => t.status === key).map((t) => (
+              <article key={t.id}>
+                <strong>{t.title}</strong>
+                {t.deadline && <small>Due {t.deadline}</small>}
+                <select value={t.status} onChange={(e) => moveTask(t.id, e.target.value)}>
+                  {Object.entries(COLUMNS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+                <button onClick={() => removeTask(t.id)}>Delete</button>
+              </article>
+            ))}
+          </section>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+
+
+
