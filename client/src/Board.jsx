@@ -49,7 +49,7 @@ export default function Board({ user, onLogout }) {
       request("/projects").then((d) => {
         if (!d) return;
         setProjects(d);
-        setProjectId((current) => current || d[0]?.id || "");
+        setProjectId((current) => d.some((p) => p.id === current) ? current : d[0]?.id || "");
       });
       if (projectId) request(`/projects/${projectId}/tasks`).then((d) => d && setTasks(d));
     });
@@ -90,6 +90,15 @@ export default function Board({ user, onLogout }) {
     form.reset();
   }
 
+  async function removeProject() {
+    if (!window.confirm("Delete this project and all its tasks?")) return;
+    const removed = await request(`/projects/${projectId}`, "DELETE");
+    if (!removed) return;
+    const left = projects.filter((p) => p.id !== projectId);
+    setProjects(left);
+    setProjectId(left[0]?.id || "");
+  }
+
   async function moveTask(id, status) {
     const updated = await request(`/tasks/${id}`, "PATCH", { status });
     if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
@@ -107,6 +116,7 @@ export default function Board({ user, onLogout }) {
         </select>
         <input name="name" placeholder="New project name" required />
         <button>Add project</button>
+        {projectId && <button type="button" onClick={removeProject}>Delete project</button>}
       </form>
 
       {projectId && (
@@ -149,6 +159,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 

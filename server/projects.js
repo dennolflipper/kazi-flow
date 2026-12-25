@@ -83,5 +83,14 @@ module.exports = (pool) => {
     res.json(rows[0]);
   });
 
+  router.delete("/projects/:id", auth, async (req, res) => {
+    const { rows } = await pool.query(
+      "DELETE FROM projects WHERE id = $1 AND owner_id = $2 RETURNING id",
+      [req.params.id, req.userId]);
+    if (!rows[0]) return res.status(403).json({ error: "Only the owner can delete this project" });
+    res.json(rows[0]);
+  });
+
   return router;
 };
+
