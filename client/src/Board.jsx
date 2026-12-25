@@ -152,10 +152,17 @@ export default function Board({ user, onLogout }) {
 
       <div className="columns">
         {Object.entries(COLUMNS).map(([key, label]) => (
-          <section key={key}>
+          <section key={key}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const id = Number(e.dataTransfer.getData("text/plain"));
+              if (tasks.some((t) => t.id === id && t.status !== key)) moveTask(id, key);
+            }}>
             <h2>{label}</h2>
             {tasks.filter((t) => t.status === key).map((t) => (
-              <article key={t.id}>
+              <article key={t.id} draggable style={{ cursor: "grab" }}
+                onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}>
                 <strong>{t.title}</strong>
                 {t.deadline && <small>Due {t.deadline}</small>}
                 <select value={t.assignee_id || ""} onChange={(e) => assignTask(t.id, Number(e.target.value) || null)}>
@@ -174,6 +181,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
