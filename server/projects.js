@@ -106,7 +106,22 @@ module.exports = (pool) => {
     res.json(rows[0]);
   });
 
+  router.put("/tasks/:id", auth, async (req, res) => {
+    const title = req.body?.title?.trim();
+    if (!title) return res.status(400).json({ error: "Task title is required" });
+    const deadline = req.body.deadline || null;
+    if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+      return res.status(400).json({ error: "Use the date format YYYY-MM-DD" });
+    }
+    const { rows } = await pool.query(
+      `UPDATE tasks t SET title = $1, deadline = $2 FROM projects p WHERE t.project_id = p.id AND t.id = $3 AND ${canAccess(4)} RETURNING t.*`,
+      [title, deadline, req.params.id, req.userId]);
+    if (!rows[0]) return res.status(404).json({ error: "Task not found" });
+    res.json(rows[0]);
+  });
+
   return router;
 };
+
 
 

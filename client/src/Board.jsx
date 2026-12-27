@@ -111,6 +111,15 @@ export default function Board({ user, onLogout }) {
     if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
   }
 
+  async function editTask(task) {
+    const title = window.prompt("Task title", task.title);
+    if (title === null) return;
+    const deadline = window.prompt("Deadline (YYYY-MM-DD, leave empty for none)", task.deadline || "");
+    if (deadline === null) return;
+    const updated = await request(`/tasks/${task.id}`, "PUT", { title, deadline });
+    if (updated) setTasks(tasks.map((t) => (t.id === task.id ? updated : t)));
+  }
+
   async function moveTask(id, status) {
     const updated = await request(`/tasks/${id}`, "PATCH", { status });
     if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
@@ -177,6 +186,7 @@ export default function Board({ user, onLogout }) {
                 <select value={t.status} onChange={(e) => moveTask(t.id, e.target.value)}>
                   {Object.entries(COLUMNS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
+                <button onClick={() => editTask(t)}>Edit</button>
                 <button onClick={() => removeTask(t.id)}>Delete</button>
               </article>
             ))}
@@ -186,6 +196,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
