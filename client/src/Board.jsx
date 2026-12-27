@@ -167,6 +167,8 @@ export default function Board({ user, onLogout }) {
         <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> My tasks only
       </label>
 
+      <p>My tasks: {tasks.filter((t) => t.assignee_id === user.id).length}</p>
+
       <div className="columns">
         {Object.entries(COLUMNS).map(([key, label]) => (
           <section key={key}
@@ -201,6 +203,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
