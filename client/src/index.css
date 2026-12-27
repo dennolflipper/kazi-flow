@@ -30,3 +30,4 @@
   .board progress { width: 100%; }
   article select, article button { min-height: 44px; }
 }
+article small.overdue { color: #f87171; font-weight: 700; }

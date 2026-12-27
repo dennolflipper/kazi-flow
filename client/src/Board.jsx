@@ -9,6 +9,7 @@ export default function Board({ user, onLogout }) {
   const [projectId, setProjectId] = useState("");
   const [tasks, setTasks] = useState([]);
   const [members, setMembers] = useState([]);
+  const [search, setSearch] = useState("");
   const [error, setError] = useState("");
 
   async function request(path, method = "GET", body) {
@@ -150,6 +151,8 @@ export default function Board({ user, onLogout }) {
         {tasks.filter((t) => t.status === "done").length} of {tasks.length} done
       </p>
 
+      <input type="search" placeholder="Search tasks" value={search} onChange={(e) => setSearch(e.target.value)} />
+
       <div className="columns">
         {Object.entries(COLUMNS).map(([key, label]) => (
           <section key={key}
@@ -160,11 +163,13 @@ export default function Board({ user, onLogout }) {
               if (tasks.some((t) => t.id === id && t.status !== key)) moveTask(id, key);
             }}>
             <h2>{label}</h2>
-            {tasks.filter((t) => t.status === key).map((t) => (
+            {tasks.filter((t) => t.status === key && t.title.toLowerCase().includes(search.toLowerCase())).map((t) => (
               <article key={t.id} draggable style={{ cursor: "grab" }}
                 onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}>
                 <strong>{t.title}</strong>
-                {t.deadline && <small>Due {t.deadline}</small>}
+                {t.deadline && (t.status !== "done" && t.deadline < new Date().toLocaleDateString("en-CA")
+                  ? <small className="overdue">Overdue: {t.deadline}</small>
+                  : <small>Due {t.deadline}</small>)}
                 <select value={t.assignee_id || ""} onChange={(e) => assignTask(t.id, Number(e.target.value) || null)}>
                   <option value="">Unassigned</option>
                   {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -181,6 +186,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
