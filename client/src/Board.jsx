@@ -179,7 +179,7 @@ export default function Board({ user, onLogout }) {
               if (tasks.some((t) => t.id === id && t.status !== key)) moveTask(id, key);
             }}>
             <h2>{label}</h2>
-            {tasks.filter((t) => t.status === key && (!mine || t.assignee_id === user.id) && t.title.toLowerCase().includes(search.toLowerCase())).map((t) => (
+            {tasks.filter((t) => t.status === key && (!mine || t.assignee_id === user.id) && t.title.toLowerCase().includes(search.toLowerCase())).sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999")).map((t) => (
               <article key={t.id} draggable style={{ cursor: "grab" }}
                 onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}>
                 <strong>{t.title}</strong>
@@ -203,6 +203,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
