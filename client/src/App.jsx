@@ -5,6 +5,7 @@ const API = (import.meta.env.VITE_API_URL || "http://localhost:5000") + "/api/au
 
 export default function App() {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("user")));
 
@@ -41,7 +42,8 @@ export default function App() {
       <form onSubmit={handleSubmit}>
         {isSignUp && <input name="name" placeholder="Name" required />}
         <input name="email" type="email" placeholder="Email" required />
-        <input name="password" type="password" placeholder="Password" minLength={8} required />
+        <input name="password" type={showPassword ? "text" : "password"} placeholder="Password" minLength={8} required />
+        <label><input type="checkbox" checked={showPassword} onChange={() => setShowPassword(!showPassword)} /> Show password</label>
         {error && <p className="error">{error}</p>}
         <button>{isSignUp ? "Sign up" : "Log in"}</button>
       </form>
@@ -51,5 +53,6 @@ export default function App() {
     </main>
   );
 }
+
 
 
