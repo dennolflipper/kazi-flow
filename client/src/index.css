@@ -31,3 +31,4 @@
   article select, article button { min-height: 44px; }
 }
 article small.overdue { color: #f87171; font-weight: 700; }
+article button:first-of-type { color: #38bdf8; }
