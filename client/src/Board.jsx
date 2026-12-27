@@ -10,6 +10,7 @@ export default function Board({ user, onLogout }) {
   const [tasks, setTasks] = useState([]);
   const [members, setMembers] = useState([]);
   const [search, setSearch] = useState("");
+  const [mine, setMine] = useState(false);
   const [error, setError] = useState("");
 
   async function request(path, method = "GET", body) {
@@ -162,6 +163,10 @@ export default function Board({ user, onLogout }) {
 
       <input type="search" placeholder="Search tasks" value={search} onChange={(e) => setSearch(e.target.value)} />
 
+      <label style={{ display: "block", marginTop: 8 }}>
+        <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> My tasks only
+      </label>
+
       <div className="columns">
         {Object.entries(COLUMNS).map(([key, label]) => (
           <section key={key}
@@ -172,7 +177,7 @@ export default function Board({ user, onLogout }) {
               if (tasks.some((t) => t.id === id && t.status !== key)) moveTask(id, key);
             }}>
             <h2>{label}</h2>
-            {tasks.filter((t) => t.status === key && t.title.toLowerCase().includes(search.toLowerCase())).map((t) => (
+            {tasks.filter((t) => t.status === key && (!mine || t.assignee_id === user.id) && t.title.toLowerCase().includes(search.toLowerCase())).map((t) => (
               <article key={t.id} draggable style={{ cursor: "grab" }}
                 onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}>
                 <strong>{t.title}</strong>
@@ -196,6 +201,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
