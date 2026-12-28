@@ -9,7 +9,7 @@ module.exports = (pool) => {
 
   router.post("/register", async (req, res) => {
     const { name, email, password } = req.body || {};
-    if (!name || !email || !password || password.length < 8) {
+    if (![name, email, password].every((v) => typeof v === "string" && v.trim()) || password.length < 8 || name.length > 100 || email.length > 255) {
       return res.status(400).json({ error: "Name, email and a password of 8+ characters are required" });
     }
     try {
@@ -30,7 +30,7 @@ module.exports = (pool) => {
 
   router.post("/login", async (req, res) => {
     const { email, password } = req.body || {};
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
       return res.status(400).json({ error: "Email and password are required" });
     }
     try {
@@ -54,3 +54,4 @@ module.exports = (pool) => {
 
   return router;
 };
+
