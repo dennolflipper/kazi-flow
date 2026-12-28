@@ -120,8 +120,21 @@ module.exports = (pool) => {
     res.json(rows[0]);
   });
 
+  router.patch("/tasks/:id/priority", auth, async (req, res) => {
+    const priority = req.body?.priority;
+    if (!["high", "medium", "low"].includes(priority)) {
+      return res.status(400).json({ error: "Invalid priority" });
+    }
+    const { rows } = await pool.query(
+      `UPDATE tasks t SET priority = $1 FROM projects p WHERE t.project_id = p.id AND t.id = $2 AND ${canAccess(3)} RETURNING t.*`,
+      [priority, req.params.id, req.userId]);
+    if (!rows[0]) return res.status(404).json({ error: "Task not found" });
+    res.json(rows[0]);
+  });
+
   return router;
 };
+
 
 
 

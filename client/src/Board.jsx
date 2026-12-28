@@ -121,6 +121,11 @@ export default function Board({ user, onLogout }) {
     if (updated) setTasks(tasks.map((t) => (t.id === task.id ? updated : t)));
   }
 
+  async function setPriority(id, priority) {
+    const updated = await request(`/tasks/${id}/priority`, "PATCH", { priority });
+    if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
+  }
+
   async function moveTask(id, status) {
     const updated = await request(`/tasks/${id}`, "PATCH", { status });
     if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
@@ -169,6 +174,10 @@ export default function Board({ user, onLogout }) {
 
       <p>My tasks: {tasks.filter((t) => t.assignee_id === user.id).length}</p>
 
+      {!projectId && <p>Create a project above to start adding tasks.</p>}
+
+      {members.length > 0 && <p>Team: {members.map((m) => m.name).join(", ")}</p>}
+
       <div className="columns">
         {Object.entries(COLUMNS).map(([key, label]) => (
           <section key={key}
@@ -190,6 +199,11 @@ export default function Board({ user, onLogout }) {
                   <option value="">Unassigned</option>
                   {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </select>
+                <select value={t.priority} onChange={(e) => setPriority(t.id, e.target.value)}>
+                  <option value="high">High priority</option>
+                  <option value="medium">Medium priority</option>
+                  <option value="low">Low priority</option>
+                </select>
                 <select value={t.status} onChange={(e) => moveTask(t.id, e.target.value)}>
                   {Object.entries(COLUMNS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
@@ -203,6 +217,9 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
+
+
 
 
 
