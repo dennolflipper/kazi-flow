@@ -1,6 +1,3 @@
-cd "C:\Users\LENOVO\OneDrive\Desktop\Kazi Flow\server"
-
-@'
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
@@ -10,11 +7,19 @@ const { Server } = require("socket.io");
 const { Pool } = require("pg");
 const { rateLimit } = require("express-rate-limit");
 
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is missing. Add it to server/.env");
+  process.exit(1);
+}
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.CLIENT_URL || "http://localhost:5173" } });
 const PORT = process.env.PORT || 5000;
 const pool = new Pool(process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL } : {});
+
+// Without this, a dropped idle connection would crash the server
+pool.on("error", (err) => console.error("Database connection error:", err.message));
 
 const userIdFrom = (token) => jwt.verify(token, process.env.JWT_SECRET).id;
 
@@ -45,10 +50,14 @@ async function projectUsers(path) {
   }
 }
 
+app.set("trust proxy", 1); // Render sits in front of the app
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "20kb" }));
 
-app.set("trust proxy", 1);
+app.get("/api/health", (req, res) => {
+  res.json({ message: "Kazi Flow server is running" });
+});
+
 app.use("/api/auth", rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -78,8 +87,12 @@ app.use("/api", async (req, res, next) => {
 
 app.use("/api", require("./projects")(pool));
 
-app.get("/api/health", (req, res) => {
-  res.json({ message: "Kazi Flow server is running" });
+// One place for unexpected errors, so users never see internal details
+app.use((err, req, res, next) => {
+  // 22xxx: PostgreSQL rejected the input (bad number, bad date and so on)
+  const badInput = err.code?.startsWith("22") || err.status === 400;
+  if (!badInput) console.error(err.message);
+  res.status(badInput ? 400 : 500).json({ error: badInput ? "Invalid input" : "Something went wrong" });
 });
 
 pool
@@ -88,5 +101,7 @@ pool
     console.log("PostgreSQL connected");
     server.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
   })
-  .catch((err) => console.error("Connection failed:", err.message || err.code));
-'@ | Set-Content index.js -Encoding ascii
+  .catch((err) => {
+    console.error("Connection failed:", err.message || err.code);
+    process.exit(1);
+  });
