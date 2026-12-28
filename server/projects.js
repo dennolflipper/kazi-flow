@@ -132,8 +132,18 @@ module.exports = (pool) => {
     res.json(rows[0]);
   });
 
+  router.patch("/tasks/:id/description", auth, async (req, res) => {
+    const description = String(req.body?.description || "").trim().slice(0, 1000);
+    const { rows } = await pool.query(
+      `UPDATE tasks t SET description = $1 FROM projects p WHERE t.project_id = p.id AND t.id = $2 AND ${canAccess(3)} RETURNING t.*`,
+      [description || null, req.params.id, req.userId]);
+    if (!rows[0]) return res.status(404).json({ error: "Task not found" });
+    res.json(rows[0]);
+  });
+
   return router;
 };
+
 
 
 

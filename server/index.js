@@ -48,7 +48,6 @@ async function projectUsers(path) {
 app.use(cors());
 app.use(express.json());
 
-app.use("/api/auth", (req, res, next) => next());
 app.set("trust proxy", 1);
 app.use("/api/auth", rateLimit({
   windowMs: 15 * 60 * 1000,

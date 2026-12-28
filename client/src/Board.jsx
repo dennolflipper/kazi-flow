@@ -126,6 +126,13 @@ export default function Board({ user, onLogout }) {
     if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
   }
 
+  async function editNotes(task) {
+    const description = window.prompt("Task notes", task.description || "");
+    if (description === null) return;
+    const updated = await request(`/tasks/${task.id}/description`, "PATCH", { description });
+    if (updated) setTasks(tasks.map((t) => (t.id === task.id ? updated : t)));
+  }
+
   async function moveTask(id, status) {
     const updated = await request(`/tasks/${id}`, "PATCH", { status });
     if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
@@ -192,6 +199,7 @@ export default function Board({ user, onLogout }) {
               <article key={t.id} className={t.priority} draggable style={{ cursor: "grab" }}
                 onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}>
                 <strong>{t.title}</strong>
+                {t.description && <small className="note">{t.description}</small>}
                 {t.deadline && (t.status !== "done" && t.deadline < new Date().toLocaleDateString("en-CA")
                   ? <small className="overdue">Overdue: {t.deadline}</small>
                   : <small>Due {t.deadline}</small>)}
@@ -208,6 +216,7 @@ export default function Board({ user, onLogout }) {
                   {Object.entries(COLUMNS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
                 <button onClick={() => editTask(t)}>Edit</button>
+                <button className="notes" onClick={() => editNotes(t)}>Notes</button>
                 <button onClick={() => removeTask(t.id)}>Delete</button>
               </article>
             ))}
@@ -217,6 +226,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
