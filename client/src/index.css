@@ -32,3 +32,6 @@
 }
 article small.overdue { color: #f87171; font-weight: 700; }
 article button:first-of-type { color: #38bdf8; }
+article.high { border-left: 4px solid #ef4444; }
+article.medium { border-left: 4px solid #f59e0b; }
+article.low { border-left: 4px solid #22c55e; }

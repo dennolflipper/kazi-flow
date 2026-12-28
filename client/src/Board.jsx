@@ -189,7 +189,7 @@ export default function Board({ user, onLogout }) {
             }}>
             <h2>{label}</h2>
             {tasks.filter((t) => t.status === key && (!mine || t.assignee_id === user.id) && t.title.toLowerCase().includes(search.toLowerCase())).sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999")).map((t) => (
-              <article key={t.id} draggable style={{ cursor: "grab" }}
+              <article key={t.id} className={t.priority} draggable style={{ cursor: "grab" }}
                 onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}>
                 <strong>{t.title}</strong>
                 {t.deadline && (t.status !== "done" && t.deadline < new Date().toLocaleDateString("en-CA")
@@ -217,6 +217,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
