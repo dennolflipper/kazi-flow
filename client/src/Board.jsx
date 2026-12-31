@@ -168,6 +168,11 @@ export default function Board({ user, onLogout }) {
         <input name="name" placeholder="New project name" required />
         <button>Add project</button>
         {projectId && <button type="button" onClick={renameProject}>Rename</button>}
+        {projectId && <button type="button" onClick={async () => {
+          const name = window.prompt("New project name");
+          const p = name && await request(`/projects/${projectId}`, "PATCH", { name });
+          if (p) setProjects(projects.map((x) => (x.id === p.id ? p : x)));
+        }}>Rename</button>}
         {projectId && <button type="button" onClick={removeProject}>Delete project</button>}
       </form>
 
@@ -256,6 +261,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
