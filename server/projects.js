@@ -68,6 +68,16 @@ module.exports = (pool) => {
     res.json(rows[0]);
   });
 
+  router.patch("/projects/:id", auth, async (req, res) => {
+    const name = clean(req.body?.name, 100);
+    if (!name) return fail(res, 400, "Project name is required (up to 100 characters)");
+    const { rows } = await pool.query(
+      "UPDATE projects SET name = $1 WHERE id = $2 AND owner_id = $3 RETURNING *",
+      [name, req.params.id, req.userId]);
+    if (!rows[0]) return fail(res, 403, "Only the owner can rename this project");
+    res.json(rows[0]);
+  });
+
   // ---------- Members ----------
   router.get("/projects/:id/members", auth, async (req, res) => {
     const { rows } = await pool.query(
@@ -176,4 +186,5 @@ module.exports = (pool) => {
 
   return router;
 };
+
 

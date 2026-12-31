@@ -141,6 +141,14 @@ export default function Board({ user, onLogout }) {
     setTasks(tasks.map((t) => (t.assignee_id === member.id ? { ...t, assignee_id: null } : t)));
   }
 
+  async function renameProject() {
+    const current = projects.find((p) => p.id === projectId);
+    const name = window.prompt("New project name", current?.name || "");
+    if (name === null) return;
+    const updated = await request(`/projects/${projectId}`, "PATCH", { name });
+    if (updated) setProjects(projects.map((p) => (p.id === updated.id ? updated : p)));
+  }
+
   async function moveTask(id, status) {
     const updated = await request(`/tasks/${id}`, "PATCH", { status });
     if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
@@ -159,6 +167,7 @@ export default function Board({ user, onLogout }) {
         </select>
         <input name="name" placeholder="New project name" required />
         <button>Add project</button>
+        {projectId && <button type="button" onClick={renameProject}>Rename</button>}
         {projectId && <button type="button" onClick={removeProject}>Delete project</button>}
       </form>
 
@@ -247,6 +256,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
