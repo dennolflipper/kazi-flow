@@ -92,6 +92,19 @@ module.exports = (pool) => {
     res.status(201).json(found.rows[0]);
   });
 
+  router.delete("/projects/:id/members/:userId", auth, async (req, res) => {
+    const owned = await pool.query(
+      "SELECT 1 FROM projects WHERE id = $1 AND owner_id = $2", [req.params.id, req.userId]);
+    if (!owned.rows[0]) return fail(res, 403, "Only the owner can remove members");
+    const ids = [req.params.id, req.params.userId];
+    const { rowCount } = await pool.query(
+      "DELETE FROM project_members WHERE project_id = $1 AND user_id = $2", ids);
+    if (!rowCount) return fail(res, 404, "That person is not a member");
+    await pool.query(
+      "UPDATE tasks SET assignee_id = NULL WHERE project_id = $1 AND assignee_id = $2", ids);
+    res.json({ removed: true });
+  });
+
   // ---------- Tasks ----------
   router.get("/projects/:id/tasks", auth, async (req, res) => {
     const { rows } = await pool.query(
@@ -163,3 +176,4 @@ module.exports = (pool) => {
 
   return router;
 };
+

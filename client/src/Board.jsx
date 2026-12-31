@@ -134,6 +134,13 @@ export default function Board({ user, onLogout }) {
     if (updated) setTasks(tasks.map((t) => (t.id === task.id ? updated : t)));
   }
 
+  async function removeMember(member) {
+    if (!window.confirm(`Remove ${member.name} from this project?`)) return;
+    const done = await request(`/projects/${projectId}/members/${member.id}`, "DELETE");
+    if (!done) return;
+    setTasks(tasks.map((t) => (t.assignee_id === member.id ? { ...t, assignee_id: null } : t)));
+  }
+
   async function moveTask(id, status) {
     const updated = await request(`/tasks/${id}`, "PATCH", { status });
     if (updated) setTasks(tasks.map((t) => (t.id === id ? updated : t)));
@@ -185,7 +192,19 @@ export default function Board({ user, onLogout }) {
 
       {!projectId && <p>Create a project above to start adding tasks.</p>}
 
-      {members.length > 0 && <p>Team: {members.map((m) => m.name).join(", ")}</p>}
+      {members.length > 0 && (
+        <p>
+          Team:{" "}
+          {members.map((m) => (
+            <span key={m.id} style={{ marginRight: 8 }}>
+              {m.name}
+              {m.id !== user.id && projects.find((p) => p.id === projectId)?.owner_id === user.id && (
+                <button type="button" className="link" title={`Remove ${m.name}`} onClick={() => removeMember(m)}>Remove</button>
+              )}
+            </span>
+          ))}
+        </p>
+      )}
 
       <div className="columns">
         {Object.entries(COLUMNS).map(([key, label]) => (
@@ -228,6 +247,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 
