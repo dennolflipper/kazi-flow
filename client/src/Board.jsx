@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
+import Dashboard from "./Dashboard";
 import Comments from "./Comments";
 import ChangePassword from "./ChangePassword";
 
@@ -221,6 +222,8 @@ export default function Board({ user, onLogout }) {
         </p>
       )}
 
+      {projectId && <Dashboard projectId={projectId} tasks={tasks} request={request} />}
+
       <div className="columns">
         {Object.entries(COLUMNS).map(([key, label]) => (
           <section key={key}
@@ -263,6 +266,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 

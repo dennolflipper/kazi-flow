@@ -41,3 +41,10 @@ article small.note { color: #cbd5e1; }
 .comments p { font-size: 0.85rem; margin: 8px 0; }
 .comments p span { color: #94a3b8; }
 .comments input { width: 100%; }
+.dashboard { margin: 12px auto; max-width: 640px; }
+.dashboard summary { cursor: pointer; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 12px 0; }
+.cards div { background: #1e293b; border-radius: 8px; padding: 12px; font-size: 0.85rem; }
+.cards strong { display: block; font-size: 1.8rem; color: #34d399; }
+.dashboard table { width: 100%; border-collapse: collapse; }
+.dashboard th, .dashboard td { border-bottom: 1px solid #334155; padding: 6px; text-align: left; }

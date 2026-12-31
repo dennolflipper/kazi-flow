@@ -84,6 +84,33 @@ module.exports = (pool) => {
     const { rows } = await pool.query("UPDATE projects SET name = $1 WHERE id = $2 AND owner_id = $3 RETURNING *", [name, req.params.id, req.userId]);
     rows[0] ? res.json(rows[0]) : fail(res, 403, "Only the owner can rename");
   });
+  // ---------- Dashboard ----------
+  router.get("/projects/:id/stats", auth, async (req, res) => {
+    const allowed = await pool.query(
+      `SELECT 1 FROM projects p WHERE p.id = $1 AND ${canAccess(2)}`, [req.params.id, req.userId]);
+    if (!allowed.rowCount) return fail(res, 404, "Project not found");
+
+    // "today" is the Nairobi date, even though the online servers run on UTC
+    const totals = await pool.query(
+      `SELECT COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE status = 'done')::int AS done,
+              COUNT(*) FILTER (WHERE status <> 'done' AND priority = 'high')::int AS urgent,
+              COUNT(*) FILTER (WHERE status <> 'done'
+                AND deadline < (NOW() AT TIME ZONE 'Africa/Nairobi')::date)::int AS overdue
+       FROM tasks WHERE project_id = $1`,
+      [req.params.id]);
+    const workload = await pool.query(
+      `SELECT COALESCE(u.name, 'Unassigned') AS name,
+              COUNT(*) FILTER (WHERE t.status <> 'done')::int AS open,
+              COUNT(*) FILTER (WHERE t.status = 'done')::int AS done
+       FROM tasks t LEFT JOIN users u ON u.id = t.assignee_id
+       WHERE t.project_id = $1
+       GROUP BY u.id, u.name
+       ORDER BY open DESC, name`,
+      [req.params.id]);
+    res.json({ ...totals.rows[0], workload: workload.rows });
+  });
+
   // ---------- Comments ----------
   const canSeeTask = async (req) => (await pool.query(
     `SELECT 1 FROM tasks t JOIN projects p ON p.id = t.project_id WHERE t.id = $1 AND ${canAccess(2)}`,
@@ -225,6 +252,7 @@ module.exports = (pool) => {
 
   return router;
 };
+
 
 
 
