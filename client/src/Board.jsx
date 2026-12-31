@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
+import ChangePassword from "./ChangePassword";
 
 const API = (import.meta.env.VITE_API_URL || "http://localhost:5000") + "/api";
 const COLUMNS = { todo: "To do", doing: "Doing", done: "Done" };
@@ -142,6 +143,7 @@ export default function Board({ user, onLogout }) {
     <main className="board">
       <h1>Kazi Flow</h1>
       <p>Welcome, {user.name}! <button onClick={onLogout}>Log out</button></p>
+      <ChangePassword />
       {error && <p className="error">{error}</p>}
 
       <form className="row" onSubmit={addProject}>
@@ -226,6 +228,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 

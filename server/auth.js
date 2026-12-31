@@ -52,6 +52,27 @@ module.exports = (pool) => {
     }
   });
 
+  router.put("/password", async (req, res) => {
+    let userId;
+    try {
+      userId = jwt.verify((req.headers.authorization || "").split(" ")[1], process.env.JWT_SECRET).id;
+    } catch {
+      return res.status(401).json({ error: "Please log in" });
+    }
+    const { currentPassword, newPassword } = req.body || {};
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string" || newPassword.length < 8) {
+      return res.status(400).json({ error: "The new password needs 8+ characters" });
+    }
+    const { rows } = await pool.query("SELECT password_hash FROM users WHERE id = $1", [userId]);
+    if (!rows[0] || !(await bcrypt.compare(currentPassword, rows[0].password_hash))) {
+      return res.status(400).json({ error: "Current password is wrong" });
+    }
+    const hash = await bcrypt.hash(newPassword, 10);
+    await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [hash, userId]);
+    res.json({ message: "Password changed" });
+  });
+
   return router;
 };
+
 
