@@ -84,6 +84,39 @@ module.exports = (pool) => {
     const { rows } = await pool.query("UPDATE projects SET name = $1 WHERE id = $2 AND owner_id = $3 RETURNING *", [name, req.params.id, req.userId]);
     rows[0] ? res.json(rows[0]) : fail(res, 403, "Only the owner can rename");
   });
+  // ---------- Comments ----------
+  const canSeeTask = async (req) => (await pool.query(
+    `SELECT 1 FROM tasks t JOIN projects p ON p.id = t.project_id WHERE t.id = $1 AND ${canAccess(2)}`,
+    [req.params.id, req.userId])).rowCount > 0;
+
+  router.get("/tasks/:id/comments", auth, async (req, res) => {
+    if (!(await canSeeTask(req))) return fail(res, 404, "Task not found");
+    const { rows } = await pool.query(
+      `SELECT c.id, c.body, c.user_id, c.created_at, u.name FROM comments c
+       JOIN users u ON u.id = c.user_id WHERE c.task_id = $1 ORDER BY c.id`,
+      [req.params.id]);
+    res.json(rows);
+  });
+
+  router.post("/tasks/:id/comments", auth, async (req, res) => {
+    const body = clean(req.body?.body, 500);
+    if (!body) return fail(res, 400, "Write a comment (up to 500 characters)");
+    if (!(await canSeeTask(req))) return fail(res, 404, "Task not found");
+    const { rows } = await pool.query(
+      "INSERT INTO comments (task_id, user_id, body) VALUES ($1, $2, $3) RETURNING id",
+      [req.params.id, req.userId, body]);
+    res.status(201).json(rows[0]);
+  });
+
+  router.delete("/tasks/:id/comments/:commentId", auth, async (req, res) => {
+    if (!(await canSeeTask(req))) return fail(res, 404, "Task not found");
+    const { rows } = await pool.query(
+      "DELETE FROM comments WHERE id = $1 AND task_id = $2 AND user_id = $3 RETURNING id",
+      [req.params.commentId, req.params.id, req.userId]);
+    if (!rows[0]) return fail(res, 403, "You can only delete your own comments");
+    res.json(rows[0]);
+  });
+
   // ---------- Members ----------
   router.get("/projects/:id/members", auth, async (req, res) => {
     const { rows } = await pool.query(
@@ -192,6 +225,7 @@ module.exports = (pool) => {
 
   return router;
 };
+
 
 
 

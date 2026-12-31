@@ -37,3 +37,7 @@ article.medium { border-left: 4px solid #f59e0b; }
 article.low { border-left: 4px solid #22c55e; }
 article button.notes { color: #a78bfa; }
 article small.note { color: #cbd5e1; }
+.comments button { color: #38bdf8; }
+.comments p { font-size: 0.85rem; margin: 8px 0; }
+.comments p span { color: #94a3b8; }
+.comments input { width: 100%; }

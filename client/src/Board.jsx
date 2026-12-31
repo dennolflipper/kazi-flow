@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
+import Comments from "./Comments";
 import ChangePassword from "./ChangePassword";
 
 const API = (import.meta.env.VITE_API_URL || "http://localhost:5000") + "/api";
@@ -253,6 +254,7 @@ export default function Board({ user, onLogout }) {
                 <button onClick={() => editTask(t)}>Edit</button>
                 <button className="notes" onClick={() => editNotes(t)}>Notes</button>
                 <button onClick={() => removeTask(t.id)}>Delete</button>
+                <Comments task={t} user={user} request={request} />
               </article>
             ))}
           </section>
@@ -261,6 +263,7 @@ export default function Board({ user, onLogout }) {
     </main>
   );
 }
+
 
 
 

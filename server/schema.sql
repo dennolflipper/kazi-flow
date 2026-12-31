@@ -35,3 +35,11 @@ CREATE INDEX idx_projects_owner ON projects(owner_id);
 CREATE INDEX idx_members_user ON project_members(user_id);
 CREATE INDEX idx_tasks_project ON tasks(project_id);
 CREATE INDEX idx_tasks_assignee ON tasks(assignee_id);
+CREATE TABLE IF NOT EXISTS comments (
+  id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  task_id    INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body       VARCHAR(500) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_comments_task ON comments(task_id);

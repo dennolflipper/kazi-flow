@@ -61,3 +61,18 @@ test("task features work and bad input is rejected", async () => {
 
   assert.strictEqual((await call(`/projects/${project.id}`, "DELETE", undefined, owner)).status, 200);
 });
+
+test("only project users can read and write comments", async () => {
+  const owner = await newUser("commenter");
+  const outsider = await newUser("outsider");
+  const project = (await call("/projects", "POST", { name: "Comment test" }, owner)).data;
+  const task = (await call(`/projects/${project.id}/tasks`, "POST", { title: "Talk" }, owner)).data;
+  const path = `/tasks/${task.id}/comments`;
+
+  assert.strictEqual((await call(path, "POST", { body: "Hello" }, owner)).status, 201);
+  assert.strictEqual((await call(path, "GET", undefined, owner)).data[0].body, "Hello");
+  assert.strictEqual((await call(path, "GET", undefined, outsider)).status, 404);
+  assert.strictEqual((await call(path, "POST", { body: "Spam" }, outsider)).status, 404);
+
+  await call(`/projects/${project.id}`, "DELETE", undefined, owner);
+});
